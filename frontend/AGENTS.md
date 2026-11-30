@@ -146,13 +146,14 @@ Voluntários inline nos cards de projeto, com Select disparando mutação imedia
 - Avaliação em lote (RF_F2): `PATCH /api/registrations/batch` → `RegistrationService.updateManyStatus()` com `$transaction` (tudo-ou-nada por projeto); emails disparados fora da transação com `notifyFailures`
 - Inscrição pública (RF_F1): `POST /api/registrations` transacional (upsert voluntário + create); honeypot `website` (400 genérico se preenchido); rate limit 5 req/min por IP (ver `src/lib/rate-limit.ts`)
 
-## Relatórios (funções de saída RF_S1–RF_S4)
+## Relatórios (funções de saída RF_S1–RF_S5)
 
-- Páginas: `/admin/reports` (índice) + `/admin/reports/{volunteers,registrations,animals,monthly}`; entrada única "Relatórios" no sidebar.
+- Páginas: `/admin/reports` (índice) + `/admin/reports/{volunteers,registrations,animals,monthly,transparency}`; entrada única "Relatórios" no sidebar.
 - O MESMO par de rota atende tela (`format=json`, paginada) e export (`format=csv|pdf`, completa — teto `MAX_EXPORT_ROWS` com aviso `truncated`). Total garantido igual em tela/PDF/CSV porque o service centraliza o `where`.
 - Filtros por URL (hooks `hooks/use-*-report-filter.ts`) são a fonte única: tela, PDF e CSV recebem a mesma query. Schemas Zod compartilhados em `src/schemas/report.schema.ts`.
+- RF_S5 (transparência): `year` é o ano de REFERÊNCIA do documento (não `createdAt`); as opções de ano ignoram o próprio filtro de ano para o select não encolher; `categoriesWithoutDocuments` é global (lacuna de acervo, não resultado da busca). A URL completa do arquivo só vai para o CSV — tela/PDF mostram o nome do arquivo.
 - `DataTable` ganhou a prop **opcional** `serverExport` (dropdown PDF/CSV no servidor). O botão "Exportar" client-side (legado: só a página atual, vírgula, sem BOM) ficou **oculto por padrão** — reativar apenas com `clientExport`.
-- Busca embutida do DataTable: escondida com `hideSearch` nos relatórios S1–S3 (S1 tem o filtro na barra acima; S2/S3 não têm busca server-side). Telas CRUD mantêm o campo original — testes E2E dependem dele.
+- Busca embutida do DataTable: escondida com `hideSearch` nos relatórios S1–S3 e S5 (S1/S5 têm o filtro na barra acima; S2/S3 não têm busca server-side). Telas CRUD mantêm o campo original — testes E2E dependem dele.
 - Date pickers: `src/components/ui/date-picker.tsx` (`DatePicker`, `DateRangePicker`, `MonthRangePicker` — Popover+Calendar, Radix `asChild`). **Não usar `<input type="date|month">`** (o `type="month"` degrada em texto no Firefox). Saída string: `YYYY-MM-DD` / `YYYY-MM`; conversão com date-fns local (não os getters UTC de `utils-date`). Intervalos atualizam a URL em UMA navegação (`handleRangeChange`/`handleMonthRangeChange` — duas chamadas seguidas perdem o 1º valor por `searchParams` stale).
 - CSV pt-BR: BOM UTF-8, separador `;`, escape de aspas e guard de CSV injection (`'` prefixo em `= + - @`) via `src/lib/csv.ts`; nome de arquivo `relatorio-<key>-AAAA-MM-DD.ext` via `src/lib/report-filename.ts`.
 - PDF via `@react-pdf/renderer` (`serverExternalPackages` em `next.config.ts`, `runtime = 'nodejs'` nas rotas de relatório); layout compartilhado em `src/lib/pdf/report-pdf.tsx` (constante `ORG_NAME`).
