@@ -9,7 +9,7 @@ import { test, expect, type Page } from '@playwright/test'
 // Radix Select + remount do keepPreviousData: o dropdown pode fechar antes
 // do item ser clicado. Confirme que a opção está visível (tente de novo se
 // o dropdown não abriu) e clique no item.
-async function selectCombobox(page: Page, index: number, optionName: string) {
+async function selectCombobox(page: Page, index: number, optionName: string | RegExp) {
   const option = page.getByRole('option', { name: optionName }).first()
   for (let attempt = 0; attempt < 3; attempt++) {
     await page.getByRole('combobox').nth(index).click()
@@ -215,7 +215,7 @@ test.describe('Relatório de Transparência', () => {
     await page.goto('/admin/reports/transparency')
     await expect(page.getByText('Estatuto Social').first()).toBeVisible({ timeout: 15000 })
 
-    await selectCombobox(page, 0, 'Documentos Institucionais')
+    await selectCombobox(page, 0, /Institucionais/)
     await expect(page).toHaveURL(/categoryId=/)
 
     // Remover o filtro (voltar para "Todas") limpa a URL também
