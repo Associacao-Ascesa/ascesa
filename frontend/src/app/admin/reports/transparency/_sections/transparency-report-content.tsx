@@ -207,7 +207,8 @@ export function TransparencyReportContent() {
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
                   data={categoriesWithDocuments.map((item) => ({
-                    label: item.name,
+                    label: item.name.length > 14 ? `${item.name.slice(0, 13)}…` : item.name,
+                    name: item.name,
                     count: item.count,
                   }))}
                   margin={{ left: -16, right: 8 }}
@@ -218,6 +219,7 @@ export function TransparencyReportContent() {
                     tickLine={false}
                     axisLine={false}
                     tickMargin={8}
+                    interval={0}
                     tick={{ fill: 'var(--muted-foreground)', fontSize: 12 }}
                   />
                   <YAxis
@@ -227,7 +229,7 @@ export function TransparencyReportContent() {
                     axisLine={false}
                     tick={{ fill: 'var(--muted-foreground)', fontSize: 12 }}
                   />
-                  <ChartTooltip content={<ChartTooltipContent />} />
+                  <ChartTooltip content={<ChartTooltipContent nameKey="name" labelKey="name" />} />
                   <Bar
                     dataKey="count"
                     stroke="var(--color-count)"
