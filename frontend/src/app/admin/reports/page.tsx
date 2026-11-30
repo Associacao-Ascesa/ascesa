@@ -1,9 +1,9 @@
 import Link from 'next/link'
-import { UserPlus, ClipboardList, PawPrint, ChartLine } from 'lucide-react'
+import { UserPlus, ClipboardList, PawPrint, ChartLine, FileText } from 'lucide-react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 
-// Índice das funções de saída (RF_S1–RF_S4): um cartão por relatório.
+// Índice das funções de saída (RF_S1–RF_S5): um cartão por relatório.
 const REPORT_CARDS = [
   {
     href: '/admin/reports/volunteers',
@@ -32,6 +32,13 @@ const REPORT_CARDS = [
     title: 'Evolução Mensal de Inscrições',
     description:
       'Série mensal de inscrições nos últimos meses (fuso America/Sao_Paulo), com pico do período.',
+  },
+  {
+    href: '/admin/reports/transparency',
+    icon: FileText,
+    title: 'Transparência',
+    description:
+      'Inventário dos documentos institucionais por categoria e ano, com cobertura do acervo e link para cada arquivo.',
   },
 ] as const
 

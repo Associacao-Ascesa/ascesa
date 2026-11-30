@@ -10,12 +10,14 @@ import type {
   AnimalsReportInput,
   MonthlyReportInput,
   RegistrationsReportInput,
+  TransparencyReportInput,
   VolunteersReportInput,
 } from '@/schemas/report.schema'
 import type {
   AnimalsReportResponse,
   MonthlyReportResponse,
   RegistrationsReportResponse,
+  TransparencyReportResponse,
   VolunteersReportResponse,
 } from '@/types'
 
@@ -165,6 +167,30 @@ export const ReportsApi = {
       filters: filters as ReportQueryString,
       format,
       fallbackFilename: 'relatorio-inscricoes-mensais',
+    })
+  },
+
+  // ------------------------------------------------------------------
+  // RF_S5 — Transparência (documentos por categoria/ano)
+  // ------------------------------------------------------------------
+  findTransparencyReport(
+    filters: TransparencyReportInput & { page?: number; limit?: number },
+  ) {
+    const endpoint = '/api/reports/transparency'
+    return fetch(`${endpoint}${reportQuery(filters as ReportQueryString, 'json')}`).then((res) =>
+      readJson<TransparencyReportResponse>(res),
+    )
+  },
+
+  downloadTransparencyReport(
+    filters: TransparencyReportInput,
+    format: ExportFormat,
+  ): Promise<void> {
+    return downloadExport({
+      endpoint: '/api/reports/transparency',
+      filters: filters as ReportQueryString,
+      format,
+      fallbackFilename: 'relatorio-transparencia',
     })
   },
 }

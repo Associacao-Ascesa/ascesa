@@ -12,6 +12,7 @@ import type {
   AnimalsReportInput,
   MonthlyReportInput,
   RegistrationsReportInput,
+  TransparencyReportInput,
   VolunteersReportInput,
 } from '@/schemas/report.schema'
 
@@ -22,12 +23,15 @@ export const reportKeys = {
     [...reportKeys.all, 'registrations', filters] as const,
   animals: (filters: AnimalsReportFilters) => [...reportKeys.all, 'animals', filters] as const,
   monthly: (filters: MonthlyReportInput) => [...reportKeys.all, 'monthly', filters] as const,
+  transparency: (filters: TransparencyReportFilters) =>
+    [...reportKeys.all, 'transparency', filters] as const,
 }
 
 // Paginação atual: page/limit completam os filtros da URL (source única = URL)
 type VolunteersReportFilters = VolunteersReportInput & { page?: number; limit?: number }
 type RegistrationsReportFilters = RegistrationsReportInput & { page?: number; limit?: number }
 type AnimalsReportFilters = AnimalsReportInput & { page?: number; limit?: number }
+type TransparencyReportFilters = TransparencyReportInput & { page?: number; limit?: number }
 
 export const volunteersReportQueryOptions = (filters: VolunteersReportFilters) =>
   queryOptions({
@@ -57,6 +61,13 @@ export const monthlyReportQueryOptions = (filters: MonthlyReportInput) =>
     placeholderData: keepPreviousData,
   })
 
+export const transparencyReportQueryOptions = (filters: TransparencyReportFilters) =>
+  queryOptions({
+    queryKey: reportKeys.transparency(filters),
+    queryFn: () => ReportsApi.findTransparencyReport(filters),
+    placeholderData: keepPreviousData,
+  })
+
 export function useVolunteersReport(filters: VolunteersReportFilters) {
   return useQuery(volunteersReportQueryOptions(filters))
 }
@@ -71,4 +82,8 @@ export function useAnimalsReport(filters: AnimalsReportFilters) {
 
 export function useMonthlyReport(filters: MonthlyReportInput) {
   return useQuery(monthlyReportQueryOptions(filters))
+}
+
+export function useTransparencyReport(filters: TransparencyReportFilters) {
+  return useQuery(transparencyReportQueryOptions(filters))
 }
