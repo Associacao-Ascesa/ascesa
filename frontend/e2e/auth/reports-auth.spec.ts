@@ -8,6 +8,7 @@ const REPORT_ENDPOINTS = [
   '/api/reports/registrations',
   '/api/reports/animals',
   '/api/reports/monthly',
+  '/api/reports/transparency',
 ]
 
 test.describe('Relatórios — autenticação', () => {

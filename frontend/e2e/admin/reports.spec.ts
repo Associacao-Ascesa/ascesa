@@ -3,15 +3,53 @@ import { test, expect, type Page } from '@playwright/test'
 // RF_S1–RF_S5 — telas do módulo de relatórios: filtros na URL, tabelas, e
 // export em PDF/CSV gerados no SERVIDOR com todos os registros do filtro (não
 // só a página exibida). Seed de teste: 1 voluntário (Ana Lima), 1 inscrição
-// PENDING, 1 projeto (Operação Resgate) e 1 animal (Thor).
+// PENDING, 1 projeto (Operação Resgate), 1 animal (Thor) e 1 documento
+// institucional (Estatuto Social, ano 2020).
+
+// Radix Select + remount do keepPreviousData: o dropdown pode fechar antes
+// do item ser clicado. Confirme que a opção está visível (tente de novo se
+// o dropdown não abriu) e clique no item.
+async function selectCombobox(page: Page, index: number, optionName: string) {
+  const option = page.getByRole('option', { name: optionName }).first()
+  for (let attempt = 0; attempt < 3; attempt++) {
+    await page.getByRole('combobox').nth(index).click()
+    try {
+      await expect(option).toBeVisible({ timeout: 2000 })
+      break
+    } catch {
+      // dropdown não abriu (re-render em andamento) — tenta abrir de novo
+    }
+  }
+  await option.click()
+}
+
+// Radix DropdownMenu + remount do keepPreviousData: o menu pode fechar
+// entre abrir e clicar no item. helper faz retry: abrir → item visível →
+// clicar → download iniciado. Qualquer falha reinicia o ciclo.
+async function exportAndAwaitDownload(page: Page, itemName: RegExp | string) {
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+      const downloadPromise = page.waitForEvent('download', { timeout: 8000 })
+      await page.getByRole('button', { name: /exportar/i }).click()
+      const item = page.getByRole('menuitem', { name: itemName })
+      await expect(item).toBeVisible({ timeout: 2000 })
+      await item.click()
+      return await downloadPromise
+    } catch {
+      // re-render fechou o menu ou download demorou — tenta de novo
+    }
+  }
+  throw new Error('download de exportação não iniciou')
+}
 
 test.describe('Índice de Relatórios', () => {
-  test('lista as 4 funções de saída', async ({ page }) => {
+  test('lista as 5 funções de saída', async ({ page }) => {
     await page.goto('/admin/reports')
     await expect(page.getByText('Voluntários').first()).toBeVisible()
     await expect(page.getByText('Inscrições por Projeto').first()).toBeVisible()
     await expect(page.getByText('Animais').first()).toBeVisible()
     await expect(page.getByText('Evolução Mensal de Inscrições').first()).toBeVisible()
+    await expect(page.getByText('Transparência').first()).toBeVisible()
   })
 
   test('card navega para o relatório', async ({ page }) => {
@@ -22,42 +60,6 @@ test.describe('Índice de Relatórios', () => {
 })
 
 test.describe('Relatório de Voluntários', () => {
-  // Radix Select + remount do keepPreviousData: o dropdown pode fechar antes
-  // do item ser clicado. Confirme que a opção está visível (tente de novo se
-  // o dropdown não abriu) e clique no item.
-  async function selectCombobox(page: Page, index: number, optionName: string) {
-    const option = page.getByRole('option', { name: optionName }).first()
-    for (let attempt = 0; attempt < 3; attempt++) {
-      await page.getByRole('combobox').nth(index).click()
-      try {
-        await expect(option).toBeVisible({ timeout: 2000 })
-        break
-      } catch {
-        // dropdown não abriu (re-render em andamento) — tenta abrir de novo
-      }
-    }
-    await option.click()
-  }
-
-  // Radix DropdownMenu + remount do keepPreviousData: o menu pode fechar
-  // entre abrir e clicar no item. helper faz retry: abrir → item visível →
-  // clicar → download iniciado. Qualquer falha reinicia o ciclo.
-  async function exportAndAwaitDownload(page: Page, itemName: RegExp | string) {
-    for (let attempt = 0; attempt < 4; attempt++) {
-      try {
-        const downloadPromise = page.waitForEvent('download', { timeout: 8000 })
-        await page.getByRole('button', { name: /exportar/i }).click()
-        const item = page.getByRole('menuitem', { name: itemName })
-        await expect(item).toBeVisible({ timeout: 2000 })
-        await item.click()
-        return await downloadPromise
-      } catch {
-        // re-render fechou o menu ou download demorou — tenta de novo
-      }
-    }
-    throw new Error('download de exportação não iniciou')
-  }
-
   test('carrega tabela com o voluntário do seed', async ({ page }) => {
     await page.goto('/admin/reports/volunteers')
     await expect(page.getByRole('heading', { name: /voluntários/i })).toBeVisible()
@@ -190,5 +192,66 @@ test.describe('Evolução Mensal de Inscrições', () => {
     await expect(page).toHaveURL(new RegExp(`fromMonth=${firstYm}`))
     await page.getByRole('button', { name: `${second} de ${year}` }).click()
     await expect(page).toHaveURL(new RegExp(`toMonth=${secondYm}`))
+  })
+})
+
+// RF_S5 — Transparência: documentos institucionais por categoria e ano, com
+// cobertura do acervo (categorias sem nenhum documento independem do filtro).
+test.describe('Relatório de Transparência', () => {
+  test('carrega tabela com o documento do seed', async ({ page }) => {
+    await page.goto('/admin/reports/transparency')
+    await expect(page.getByRole('heading', { name: /transparência/i })).toBeVisible()
+    await expect(page.getByText('Estatuto Social').first()).toBeVisible({ timeout: 15000 })
+  })
+
+  test('exibe resumo de cobertura do acervo', async ({ page }) => {
+    await page.goto('/admin/reports/transparency')
+    await expect(page.getByText(/Categorias com documentos nos filtros:/)).toBeVisible({
+      timeout: 15000,
+    })
+  })
+
+  test('filtro de categoria é refletido na URL', async ({ page }) => {
+    await page.goto('/admin/reports/transparency')
+    await expect(page.getByText('Estatuto Social').first()).toBeVisible({ timeout: 15000 })
+
+    await selectCombobox(page, 0, 'Documentos Institucionais')
+    await expect(page).toHaveURL(/categoryId=/)
+
+    // Remover o filtro (voltar para "Todas") limpa a URL também
+    await selectCombobox(page, 0, 'Todas as categorias')
+    await expect(page).not.toHaveURL(/categoryId=/)
+  })
+
+  test('filtro de ano é refletido na URL e mantém o documento', async ({ page }) => {
+    await page.goto('/admin/reports/transparency')
+    await expect(page.getByText('Estatuto Social').first()).toBeVisible({ timeout: 15000 })
+
+    await selectCombobox(page, 1, '2020')
+    await expect(page).toHaveURL(/year=2020/)
+    await expect(page.getByText('Estatuto Social').first()).toBeVisible()
+
+    await selectCombobox(page, 1, 'Todos os anos')
+    await expect(page).not.toHaveURL(/year=/)
+  })
+
+  test('export CSV baixa arquivo com nome na spec', async ({ page }) => {
+    await page.goto('/admin/reports/transparency')
+    await expect(page.getByText('Estatuto Social').first()).toBeVisible({ timeout: 15000 })
+
+    const download = await exportAndAwaitDownload(page, /csv/i)
+    expect(download.suggestedFilename()).toMatch(
+      /^relatorio-transparencia-\d{4}-\d{2}-\d{2}\.csv$/,
+    )
+  })
+
+  test('export PDF baixa arquivo com nome na spec', async ({ page }) => {
+    await page.goto('/admin/reports/transparency')
+    await expect(page.getByText('Estatuto Social').first()).toBeVisible({ timeout: 15000 })
+
+    const download = await exportAndAwaitDownload(page, 'PDF')
+    expect(download.suggestedFilename()).toMatch(
+      /^relatorio-transparencia-\d{4}-\d{2}-\d{2}\.pdf$/,
+    )
   })
 })
