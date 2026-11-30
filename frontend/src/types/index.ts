@@ -405,6 +405,25 @@ export type MonthlyReportResponse = {
   truncated: boolean
 }
 
+// RF_S5: documento institucional na listagem do relatório de transparência —
+// apenas campos públicos (sem dados pessoais).
+export type DocumentReportItem = Pick<
+  OngDocument,
+  'id' | 'title' | 'description' | 'fileUrl' | 'year' | 'createdAt'
+> & {
+  category: { id: string; name: string }
+}
+
+export type TransparencyReportResponse = PaginatedResponse<DocumentReportItem> & {
+  byCategory: { id: string; name: string; count: number }[]
+  /** Categorias sem nenhum documento no acervo TOTAL (independe dos filtros). */
+  categoriesWithoutDocuments: string[]
+  totalWithoutYear: number
+  /** Anos disponíveis no filtro — ignora o próprio filtro de ano. */
+  years: number[]
+  truncated: boolean
+}
+
 // =============================================================================
 // REEXPORT DE ENUMS — conveniência para importar de um lugar só
 // =============================================================================

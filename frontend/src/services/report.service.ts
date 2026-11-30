@@ -12,6 +12,9 @@
 //   - RF_S2: "período da inscrição" filtra Registration.createdAt.
 //   - RF_S4: agregação mensal no fuso America/Sao_Paulo (spec), via SQL bruto;
 //     meses sem inscrições aparecem com valor zero.
+//   - RF_S5: inventário dos documentos publicados. `year` é o ano de
+//     referência do documento (não a data de upload); a cobertura do acervo
+//     (categorias sem documentos) é GLOBAL, independente dos filtros.
 
 import { prisma } from '@/lib/prisma'
 import { Prisma } from '@/generated/prisma/client'
@@ -20,10 +23,12 @@ import type {
   AnimalsReportInput,
   MonthlyReportInput,
   RegistrationsReportInput,
+  TransparencyReportInput,
   VolunteersReportInput,
 } from '@/schemas/report.schema'
 import type {
   AnimalListItem,
+  DocumentReportItem,
   MonthlyRegistrationPoint,
   RegistrationReportItem,
   RegistrationStatus,
@@ -338,6 +343,115 @@ export const ReportService = {
       months,
       total,
       peak: peak && peak.count > 0 ? peak : null,
+    }
+  },
+
+  // ---------------------------------------------------------------------------
+  // RF_S5 — Relatório de Transparência (documentos institucionais)
+  // ---------------------------------------------------------------------------
+  /**
+   * Inventário dos documentos publicados, com contagens por categoria.
+   *
+   * - `year` é o ano de REFERÊNCIA do documento (não a data de upload): um
+   *   "Relatório Anual 2025" enviado em 2026 interessa a 2025.
+   * - `years` (opções do filtro) é calculado SEM o filtro de ano, para o
+   *   select não "encolher" ao escolher um ano.
+   * - `categoriesWithoutDocuments` é GLOBAL (sem filtros): é lacuna de
+   *   acervo, não ausência de resultado da busca.
+   * - `byCategory` inclui TODAS as categorias (count 0 quando vazia), para a
+   *   tela mostrar a cobertura completa.
+   */
+  async findTransparencyReport(
+    filters: TransparencyReportInput & { page?: number; limit?: number },
+  ): Promise<
+    ReportResult<DocumentReportItem> & {
+      byCategory: { id: string; name: string; count: number }[]
+      categoriesWithoutDocuments: string[]
+      totalWithoutYear: number
+      years: number[]
+    }
+  > {
+    const search: Prisma.DocumentWhereInput = filters.search
+      ? {
+          OR: [
+            { title: { contains: filters.search, mode: 'insensitive' } },
+            { description: { contains: filters.search, mode: 'insensitive' } },
+          ],
+        }
+      : {}
+
+    const where: Prisma.DocumentWhereInput = {
+      ...search,
+      ...(filters.categoryId ? { categoryId: filters.categoryId } : {}),
+      ...(filters.year ? { year: filters.year } : {}),
+    }
+
+    // Sem o filtro de ano: mantém as opções do select completas.
+    const whereWithoutYear: Prisma.DocumentWhereInput = {
+      ...search,
+      ...(filters.categoryId ? { categoryId: filters.categoryId } : {}),
+    }
+
+    const select = {
+      id: true,
+      title: true,
+      description: true,
+      fileUrl: true,
+      year: true,
+      createdAt: true,
+      category: { select: { id: true, name: true } },
+    } satisfies Prisma.DocumentSelect
+
+    const [total, totalWithoutYear, byCategoryRows, categories, yearRows, isPagedRows] =
+      await Promise.all([
+        prisma.document.count({ where }),
+        prisma.document.count({ where: { ...where, year: null } }),
+        prisma.document.groupBy({ by: ['categoryId'], where, _count: { _all: true } }),
+        // Sem filtros: com _count para separar "cobertura do acervo" das
+        // contagens do recorte atual.
+        prisma.documentCategory.findMany({
+          select: { id: true, name: true, _count: { select: { documents: true } } },
+          orderBy: { name: 'asc' },
+        }),
+        prisma.document.groupBy({ by: ['year'], where: whereWithoutYear, _count: { _all: true } }),
+        prisma.document.findMany({
+          where,
+          select,
+          // Ano de referência desc; documentos sem ano ao final.
+          orderBy: [{ year: { sort: 'desc', nulls: 'last' } }, { createdAt: 'desc' }],
+        }),
+      ] as const)
+
+    const countByCategory = new Map(byCategoryRows.map((row) => [row.categoryId, row._count._all]))
+
+    const byCategory = categories.map((category) => ({
+      id: category.id,
+      name: category.name,
+      count: countByCategory.get(category.id) ?? 0,
+    }))
+
+    const years = yearRows
+      .map((row) => row.year)
+      .filter((year): year is number => year != null)
+      .sort((a, b) => b - a)
+
+    const isPaged = filters.page != null && filters.limit != null
+    const take = isPaged ? filters.limit! : MAX_EXPORT_ROWS
+    const skip = isPaged ? (filters.page! - 1) * filters.limit! : 0
+    const data: DocumentReportItem[] = isPaged
+      ? isPagedRows.slice(skip, skip + take)
+      : isPagedRows.slice(0, MAX_EXPORT_ROWS)
+
+    return {
+      data,
+      total,
+      truncated: !isPaged && total > data.length,
+      byCategory,
+      categoriesWithoutDocuments: categories
+        .filter((category) => category._count.documents === 0)
+        .map((category) => category.name),
+      totalWithoutYear,
+      years,
     }
   },
 }

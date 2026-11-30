@@ -1,5 +1,5 @@
 // =============================================================================
-// src/schemas/report.schema.ts — Filtros dos relatórios (RF_S1 a RF_S4)
+// src/schemas/report.schema.ts — Filtros dos relatórios (RF_S1 a RF_S5)
 // =============================================================================
 // Estes schemas são a fonte única de verdade dos filtros: a mesma validação é
 // aplicada na tela e nas rotas de exportação, garantindo que "o que se vê é o
@@ -84,7 +84,18 @@ export const monthlyReportSchema = z
     { message: 'O período mensal não pode exceder 36 meses', path: ['toMonth'] },
   )
 
+// RF_S5 — Relatório de Transparência (documentos institucionais)
+// `year` é o ano de referência do documento (não a data de upload): é o
+// recorte que interessa à prestação de contas. Documentos sem ano ficam
+// visíveis quando nenhum ano é filtrado.
+export const transparencyReportSchema = z.object({
+  search: optionalText,
+  categoryId: optionalText,
+  year: z.coerce.number().int().min(1900).max(2100).optional(),
+})
+
 export type VolunteersReportInput = z.infer<typeof volunteersReportSchema>
 export type RegistrationsReportInput = z.infer<typeof registrationsReportSchema>
 export type AnimalsReportInput = z.infer<typeof animalsReportSchema>
 export type MonthlyReportInput = z.infer<typeof monthlyReportSchema>
+export type TransparencyReportInput = z.infer<typeof transparencyReportSchema>
