@@ -59,9 +59,9 @@ export default async function AnimalPage({ params }: { params: Promise<{ slug: s
 
         <div className="grid gap-8 lg:grid-cols-2">
           <div className="relative aspect-square sm:aspect-[4/3] lg:aspect-[3/2] rounded-xl overflow-hidden">
-    {animal.coverMedia?.url ? (
-      <SafeImage
-        src={animal.coverMedia.url}
+            {animal.coverMedia?.url ? (
+              <SafeImage
+                src={animal.coverMedia.url}
                 alt={animal.name}
                 fill
                 className="object-cover"
@@ -121,9 +121,9 @@ export default async function AnimalPage({ params }: { params: Promise<{ slug: s
               </div>
             )}
 
-            <div className="flex flex-col sm:flex-row gap-3 pt-2">
-              {settings?.socialWhatsapp && (
-                <Button asChild size="lg" className="flex-1">
+            <div className="pt-2">
+              {settings?.socialWhatsapp ? (
+                <Button asChild size="lg" className="w-full sm:w-auto">
                   <a
                     href={`https://wa.me/${settings.socialWhatsapp}?text=Olá! Tenho interesse em adotar o ${animal.name}`}
                     target="_blank"
@@ -132,10 +132,11 @@ export default async function AnimalPage({ params }: { params: Promise<{ slug: s
                     Quero Adotar
                   </a>
                 </Button>
+              ) : (
+                <Button asChild size="lg" className="w-full sm:w-auto">
+                  <Link href={routes.contact}>Quero Adotar</Link>
+                </Button>
               )}
-              <Button asChild variant="outline" size="lg" className="flex-1">
-                <Link href={routes.donate}>Apadrinhar</Link>
-              </Button>
             </div>
           </div>
         </div>
