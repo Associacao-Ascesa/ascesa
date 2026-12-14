@@ -63,7 +63,7 @@ export function DonationsPaymentMethods({ isAuthenticated }: { isAuthenticated?:
   return (
     <>
       {isLoading ? (
-        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3 mb-8 md:mb-12 lg:mb-16">
+        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 3 }).map((_, i) => (
             <Card key={i} className="h-full">
               <CardHeader>
@@ -78,7 +78,7 @@ export function DonationsPaymentMethods({ isAuthenticated }: { isAuthenticated?:
           ))}
         </div>
       ) : (
-        <div className="mb-8 md:mb-12 lg:mb-16">
+        <div>
           {isAuthenticated && (
             <div className="flex items-center justify-between mb-6">
               <p className="text-xs text-muted-foreground">
