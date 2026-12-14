@@ -491,6 +491,7 @@ Na dúvida, arredondar para cima: uma imagem um degrau maior pesa mais, mas nunc
 - `PaymentMethod`: tipo (PIX, BANK_TRANSFER, CASH — imutável após criação), label, instruções, order
 - `PixConfig`: `keyType` (CPF, CNPJ, PHONE, EMAIL, EVP — imutável após criação); chave salva normalizada (só dígitos / minúsculas), exibida formatada via `formatPixKey()`
 - Validação de chave é só plausibilidade (formato + dígitos verificadores em `src/lib/pix-key.ts`) — não prova existência/titularidade (DICT é restrito, sem API pública)
+- QR Code do PIX é o **BR Code estático** (EMV) gerado no client por `buildPixPayload()` (`src/lib/pix-payload.ts`) a partir do `PixConfig`: sem valor (campo 54) e `txid` `***`, então o doador define o valor no app do banco. Chave convertida por tipo (telefone vira `+55...`), nome/cidade sem acento e limitados a 25/15. `Copiar chave` usa `normalizePixKey()` — nunca a versão mascarada
 - Ordem gerenciada exclusivamente via `PATCH /reorder` (drag-and-drop no `/doacoes`); `create` anexa no fim (`max+1`); sem campo `order` no formulário nem nos schemas de create/update
 - Se tipo PIX: tem `PixConfig` 1:1 (key, receiverName, receiverCity) — PK compartilhada
 - Se tipo BANK_TRANSFER: tem `BankConfig` 1:1 (bankName, agency, account, accountType) — PK compartilhada

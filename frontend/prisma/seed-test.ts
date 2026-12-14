@@ -194,7 +194,7 @@ async function main() {
     data: { type: 'PIX', label: 'PIX', instructions: 'Use a chave CNPJ.', order: 0 },
   })
   await prisma.pixConfig.create({
-    data: { id: pixMethod.id, key: '12.345.678/0001-99', receiverName: 'Ascesa', receiverCity: 'São Paulo' },
+    data: { id: pixMethod.id, key: '12345678000199', receiverName: 'Ascesa', receiverCity: 'São Paulo' },
   })
 
   await prisma.fiscalNote.createMany({

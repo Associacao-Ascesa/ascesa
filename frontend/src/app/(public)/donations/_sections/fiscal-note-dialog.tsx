@@ -3,7 +3,7 @@
 import { useForm, Controller, type FieldErrors } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { MaskInput } from '@/components/ui/mask-input'
@@ -60,6 +60,9 @@ export function FiscalNoteDialog({ open, onOpenChange }: FiscalNoteDialogProps) 
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Enviar Nota Fiscal</DialogTitle>
+          <DialogDescription>
+            Envie os dados da sua nota fiscal para registrar a doação.
+          </DialogDescription>
         </DialogHeader>
         <form onSubmit={fiscalForm.handleSubmit(handleFiscalSubmit)} className="space-y-4">
           <div className="space-y-2">

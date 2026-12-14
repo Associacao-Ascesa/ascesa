@@ -1133,7 +1133,7 @@ for (const img of animalGallery) {
   await prisma.pixConfig.create({
     data: {
       id: pixMethod.id,
-      key: '12.345.678/0001-99',
+      key: '12345678000199',
       receiverName: 'Associação Ascesa',
       receiverCity: 'São Paulo',
     },

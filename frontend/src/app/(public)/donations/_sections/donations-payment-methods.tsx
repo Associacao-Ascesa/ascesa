@@ -16,6 +16,7 @@ import { useQuery } from '@tanstack/react-query'
 import { PaymentMethodCard } from './payment-method-card'
 import { QrCodeDialog } from './qr-code-dialog'
 import type { MethodItem } from './payment-method-card'
+import type { PixPayloadData } from '@/lib/pix-payload'
 
 const EMPTY_METHODS: MethodItem[] = []
 
@@ -26,7 +27,7 @@ export function DonationsPaymentMethods({ isAuthenticated }: { isAuthenticated?:
   const methods: MethodItem[] = methodsData?.data ?? EMPTY_METHODS
   const { remove, reorder: reorderMutation, isPending: isMethodPending } = usePaymentMethodMutations()
   const { optimisticItems, reorder, setOptimisticItems } = useReorder(methods, { field: 'order' })
-  const [qrcodeKey, setQrcodeKey] = useState<string | null>(null)
+  const [qrcodeConfig, setQrcodeConfig] = useState<PixPayloadData | null>(null)
   const [sheetOpen, setSheetOpen] = useState(false)
   const [editingMethodId, setEditingMethodId] = useState<string | null>(null)
   const [deletingMethodId, setDeletingMethodId] = useState<string | null>(null)
@@ -103,7 +104,7 @@ export function DonationsPaymentMethods({ isAuthenticated }: { isAuthenticated?:
                           isAuthenticated={isAuthenticated}
                           onEdit={handleEditMethod}
                           onDelete={(id) => setDeletingMethodId(id)}
-                          onShowQrCode={setQrcodeKey}
+                          onShowQrCode={setQrcodeConfig}
                           isDragging={isDragging}
                           dragHandle={
                             <button
@@ -130,7 +131,7 @@ export function DonationsPaymentMethods({ isAuthenticated }: { isAuthenticated?:
                     isAuthenticated={isAuthenticated}
                     onEdit={handleEditMethod}
                     onDelete={(id) => setDeletingMethodId(id)}
-                    onShowQrCode={setQrcodeKey}
+                    onShowQrCode={setQrcodeConfig}
                   />
                 ))}
               </div>
@@ -141,7 +142,7 @@ export function DonationsPaymentMethods({ isAuthenticated }: { isAuthenticated?:
         </div>
       )}
 
-      <QrCodeDialog qrcodeKey={qrcodeKey} onOpenChange={() => setQrcodeKey(null)} />
+      <QrCodeDialog pixConfig={qrcodeConfig} onOpenChange={() => setQrcodeConfig(null)} />
 
       {isAuthenticated && (
         <AdminSheet

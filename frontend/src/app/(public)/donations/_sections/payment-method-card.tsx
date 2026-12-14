@@ -7,7 +7,8 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { AdminActions } from '@/components/admin/admin-actions'
 import { routes } from '@/lib/routes'
-import { formatPixKey, type PixKeyType } from '@/lib/pix-key'
+import { formatPixKey, normalizePixKey, type PixKeyType } from '@/lib/pix-key'
+import type { PixPayloadData } from '@/lib/pix-payload'
 
 const typeIcons: Record<string, typeof Heart> = {
   PIX: Copy,
@@ -36,18 +37,18 @@ type PaymentMethodCardProps = {
   isAuthenticated?: boolean
   onEdit: (id: string) => void
   onDelete: (id: string) => void
-  onShowQrCode: (key: string) => void
+  onShowQrCode: (pixConfig: PixPayloadData) => void
   dragHandle?: ReactNode
   isDragging?: boolean
 }
 
 export function PaymentMethodCard({ method, isAuthenticated, onEdit, onDelete, onShowQrCode, dragHandle, isDragging }: PaymentMethodCardProps) {
-  const [copiedKey, setCopiedKey] = useState<string | null>(null)
+  const [copied, setCopied] = useState(false)
 
-  function handleCopy(key: string) {
-    navigator.clipboard.writeText(key)
-    setCopiedKey(key)
-    setTimeout(() => setCopiedKey(null), 2000)
+  function handleCopy(value: string) {
+    navigator.clipboard.writeText(value)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
   }
 
   const Icon = typeIcons[method.type] ?? Heart
@@ -84,9 +85,11 @@ export function PaymentMethodCard({ method, isAuthenticated, onEdit, onDelete, o
                 variant="outline"
                 size="sm"
                 className="flex-1"
-                onClick={() => handleCopy(method.pixConfig!.key)}
+                onClick={() =>
+                  handleCopy(normalizePixKey(method.pixConfig!.keyType, method.pixConfig!.key))
+                }
               >
-                {copiedKey === method.pixConfig.key ? (
+                {copied ? (
                   <>
                     <Check className="h-4 w-4 mr-2" />
                     Copiado!
@@ -101,7 +104,7 @@ export function PaymentMethodCard({ method, isAuthenticated, onEdit, onDelete, o
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => onShowQrCode(method.pixConfig!.key)}
+                onClick={() => onShowQrCode(method.pixConfig!)}
               >
                 <QrCode className="h-4 w-4 mr-2" />
                 QR Code
