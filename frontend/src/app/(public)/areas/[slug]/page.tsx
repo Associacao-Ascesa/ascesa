@@ -49,6 +49,7 @@ export default async function AreaDetailPage({ params }: Props) {
             src={area.coverMedia.url}
             alt={area.title}
             fill
+            sizes="100vw"
             className="object-cover"
             priority
           />

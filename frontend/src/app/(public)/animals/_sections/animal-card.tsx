@@ -56,13 +56,13 @@ export function AnimalCard({
       )}
     >
       <div className="relative aspect-[4/3] overflow-hidden shrink-0">
-    {animal.coverMedia?.url ? (
-      <SafeImage
-        src={animal.coverMedia.url}
+        {animal.coverMedia?.url ? (
+          <SafeImage
+            src={animal.coverMedia.url}
             alt={animal.name}
             fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 254px"
             className="object-cover transition-transform duration-500 group-hover:scale-105"
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           />
         ) : (
           <ImagePlaceholder className="w-full h-full" />

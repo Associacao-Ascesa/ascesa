@@ -76,7 +76,7 @@ export function Hero() {
                 alt="Animais para adoção"
                 width={1200}
                 height={1179}
-                sizes="50vw"
+                sizes="(max-width: 1280px) 50vw, 600px"
                 className="w-full h-auto"
                 priority
                 onLoad={() => setImgLoaded(true)}

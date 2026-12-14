@@ -64,6 +64,7 @@ export default async function AnimalPage({ params }: { params: Promise<{ slug: s
                 src={animal.coverMedia.url}
                 alt={animal.name}
                 fill
+                sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-cover"
                 priority
               />

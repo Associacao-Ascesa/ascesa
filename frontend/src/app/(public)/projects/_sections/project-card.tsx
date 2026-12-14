@@ -32,13 +32,13 @@ export function ProjectCard({
       )}
     >
       <div className="relative aspect-[4/3] overflow-hidden shrink-0">
-    {project.coverMedia?.url ? (
-      <SafeImage
-        src={project.coverMedia.url}
+        {project.coverMedia?.url ? (
+          <SafeImage
+            src={project.coverMedia.url}
             alt={project.title}
             fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 350px"
             className="object-cover transition-transform duration-500 group-hover:scale-105"
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           />
         ) : (
           <ImagePlaceholder className="w-full h-full" />

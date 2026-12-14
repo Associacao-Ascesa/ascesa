@@ -43,11 +43,12 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   return (
     <main>
       <section className="relative h-[50vh] min-h-[400px] overflow-hidden">
-    {project.coverMedia?.url ? (
-      <SafeImage
-        src={project.coverMedia.url}
+        {project.coverMedia?.url ? (
+          <SafeImage
+            src={project.coverMedia.url}
             alt={project.title}
             fill
+            sizes="100vw"
             className="object-cover"
             priority
           />

@@ -28,11 +28,12 @@ export function RelatedProjects({ projects }: RelatedProjectsProps) {
         >
           <Card className="group flex h-full flex-col overflow-hidden border-border/50 py-0 transition-all duration-300 hover:border-primary/30 hover:shadow-md">
             <div className="relative h-40 overflow-hidden">
-      {project.coverMedia?.url ? (
-        <SafeImage
-          src={project.coverMedia.url}
+              {project.coverMedia?.url ? (
+                <SafeImage
+                  src={project.coverMedia.url}
                   alt={project.title}
                   fill
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                   className="object-cover transition-transform duration-500 group-hover:scale-105"
                 />
               ) : (

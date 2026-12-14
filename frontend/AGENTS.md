@@ -281,6 +281,17 @@ Usar `src/lib/area-icon-map.ts` que mapeia `string` → `LucideIcon`, em vez de 
 
 Filtros usam URL searchParams (não useState). O hook retorna os filtros como parâmetros de consulta e mantém a URL sincronizada. Valores `'all'` são removidos da URL (ex: `useAnimalsFilter`).
 
+### Imagens (`next/image`)
+
+Todo `<Image>` / `<SafeImage>` com `fill` DEVE ter `sizes` — sem ele o browser assume 100vw e baixa uma imagem de largura total mesmo para um card de ~350px (o Next avisa no console: `has "fill" but is missing "sizes"`). `sizes` não afeta layout, só a escolha do `srcset`.
+
+- Grids de 1/2/3 colunas (dentro do `PageSection`, max-w-6xl): `(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw`
+- Grids que chegam a 4 colunas em `xl` (card ~254px em ≥1280): `(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 254px`
+- Hero full-bleed: `100vw`
+- Detalhe com `lg:grid-cols-2` (metade da coluna em ≥1024): `(max-width: 1024px) 100vw, 50vw`
+
+Na dúvida, arredondar para cima: uma imagem um degrau maior pesa mais, mas nunca fica borrada.
+
 ---
 
 ## Convenções de código

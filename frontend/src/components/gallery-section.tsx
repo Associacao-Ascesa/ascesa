@@ -119,6 +119,7 @@ export function GallerySection({
                   src={image.media?.url}
                   alt={image.caption ?? `Foto ${index + 1}`}
                   fill
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                   className="object-cover transition-transform duration-300 hover:scale-105"
                 />
               </div>
@@ -138,6 +139,7 @@ export function GallerySection({
             src={image.media?.url}
             alt={image.caption ?? `Foto ${index + 1}`}
             fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             className="object-cover transition-transform duration-300 hover:scale-105"
           />
         </div>

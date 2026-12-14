@@ -30,11 +30,12 @@ export function AreaCard({ area, isAuthenticated, onEdit, onDelete }: AreaCardPr
 
       {/* Image Area */}
       <div className="relative h-48 overflow-hidden bg-gradient-to-br from-primary to-primary/60">
-    {area.coverMedia?.url ? (
-      <SafeImage
-        src={area.coverMedia.url}
+        {area.coverMedia?.url ? (
+          <SafeImage
+            src={area.coverMedia.url}
             alt={area.title}
             fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             className="object-cover transition-transform duration-500 group-hover:scale-105"
           />
         ) : (
