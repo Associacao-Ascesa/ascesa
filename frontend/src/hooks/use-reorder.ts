@@ -12,8 +12,13 @@ export function useReorder<T extends { id: string }>(items: T[], options?: { fie
   useEffect(() => {
     if (prevItems.current !== items) {
       prevItems.current = items
+      // Espelhar os props no estado é intencional aqui: a guarda de referência
+      // garante que o setState roda no máximo uma vez por mudança real (sem
+      // cascata), e é o que evita o loop descrito acima.
+      /* eslint-disable react-hooks/set-state-in-effect */
       setServerItems(items)
       setOptimisticItems(items)
+      /* eslint-enable react-hooks/set-state-in-effect */
     }
   }, [items])
 

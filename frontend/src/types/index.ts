@@ -57,19 +57,24 @@ import type { GalleryContext, Role, RegistrationStatus, AnimalSpecies, AnimalSiz
 // ---------------------------------------------------------------------------
 type MediaSelect = { select: { id: true; url: true } }
 
+// `{}` é o payload "padrão" exigido por GetPayload quando não há select/include.
+// Isolado num alias para o lint reclamar uma vez só do idioma da lib.
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type
+type DefaultPayload = {}
+
 // =============================================================================
 // BASES — entidades sem relações de imagem obrigatória na UI
 // =============================================================================
 
 // Documentos, categorias, testemunhos: nunca precisam de relação no base
-export type OngDocument = DocumentGetPayload<{}>
-export type DocumentCategory = DocumentCategoryGetPayload<{}>
-export type Testimonial = TestimonialGetPayload<{}>
-export type SiteSettings = SiteSettingsGetPayload<{}>
-export type Volunteer = VolunteerGetPayload<{}>
-export type Registration = RegistrationGetPayload<{}>
-export type PaymentMethod = PaymentMethodGetPayload<{}>
-export type FiscalNote = FiscalNoteGetPayload<{}>
+export type OngDocument = DocumentGetPayload<DefaultPayload>
+export type DocumentCategory = DocumentCategoryGetPayload<DefaultPayload>
+export type Testimonial = TestimonialGetPayload<DefaultPayload>
+export type SiteSettings = SiteSettingsGetPayload<DefaultPayload>
+export type Volunteer = VolunteerGetPayload<DefaultPayload>
+export type Registration = RegistrationGetPayload<DefaultPayload>
+export type PaymentMethod = PaymentMethodGetPayload<DefaultPayload>
+export type FiscalNote = FiscalNoteGetPayload<DefaultPayload>
 
 // =============================================================================
 // BASES COM MÍDIA — carregada em toda query, faz sentido estar no base

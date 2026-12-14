@@ -23,6 +23,10 @@ type TransparencyContentProps = {
   isAuthenticated?: boolean
 }
 
+// Referência estável para o fallback: `data ?? []` inline criaria um array novo
+// a cada render e invalidaria os useMemo abaixo.
+const EMPTY_DOCUMENTS: DocumentWithCategory[] = []
+
 export function TransparencyContent({ isAuthenticated }: TransparencyContentProps) {
   const [selectedCategory, setSelectedCategory] = useState<string | undefined>(undefined)
   const [selectedYear, setSelectedYear] = useState<number | undefined>(undefined)
@@ -39,7 +43,7 @@ export function TransparencyContent({ isAuthenticated }: TransparencyContentProp
   const { remove: removeDoc, isPending: isDeletingDoc } = useDocumentMutations()
   const { remove: removeCat } = useDocumentCategoryMutations()
 
-  const allDocuments = documentsResponse?.data ?? []
+  const allDocuments = documentsResponse?.data ?? EMPTY_DOCUMENTS
 
   const documents = useMemo(() => {
     if (!selectedYear) return allDocuments

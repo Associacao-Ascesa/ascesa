@@ -1,6 +1,5 @@
 import { auth } from '@/auth'
 import { NextResponse } from 'next/server'
-import { headers } from 'next/headers'
 
 export default async function proxy(req: Request) {
   const session = await auth.api.getSession({

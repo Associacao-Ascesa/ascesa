@@ -74,7 +74,6 @@ type ServerExportProps = {
 type DataTableProps<TData> = {
   columns: ColumnDef<TData>[]
   data: TData[]
-  searchKey?: string
   onRowClick?: (row: TData) => void
   enableRowSelection?: boolean
   serverPagination?: ServerPaginationProps
@@ -95,7 +94,6 @@ type DataTableProps<TData> = {
 export function DataTable<TData>({
   columns: rawColumns,
   data,
-  searchKey,
   onRowClick,
   enableRowSelection,
   serverPagination,

@@ -897,7 +897,7 @@ async function main() {
 
   // Testimonials
   console.log('💬  Criando depoimentos...')
-  const testimonials = testimonialTemplates.map((t, i) => ({
+  const testimonials = testimonialTemplates.map((t) => ({
     name: t.name,
     role: t.role,
     message: t.message,

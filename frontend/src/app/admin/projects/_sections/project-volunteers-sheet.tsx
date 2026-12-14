@@ -213,7 +213,7 @@ export function ProjectVolunteersSheet({
               Nenhum voluntário inscrito neste projeto.
             </p>
           ) : (
-            <DataTable columns={columns} data={registrations} searchKey="volunteerName" />
+            <DataTable columns={columns} data={registrations} />
           )}
         </div>
 

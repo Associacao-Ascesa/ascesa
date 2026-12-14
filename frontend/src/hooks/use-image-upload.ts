@@ -12,7 +12,7 @@ export function useImageUpload({ onUpload }: UseImageUploadProps = {}) {
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const uploadFile = async (file: File, localUrl: string): Promise<{ mediaId: string; url: string }> => {
+  const uploadFile = async (file: File): Promise<{ mediaId: string; url: string }> => {
     try {
       setUploading(true)
       setError(null)
@@ -55,7 +55,7 @@ export function useImageUpload({ onUpload }: UseImageUploadProps = {}) {
         previewRef.current = localUrl
 
         try {
-          const { mediaId, url } = await uploadFile(file, localUrl)
+          const { mediaId, url } = await uploadFile(file)
           onUpload?.(mediaId, url)
         } catch (err) {
           URL.revokeObjectURL(localUrl)

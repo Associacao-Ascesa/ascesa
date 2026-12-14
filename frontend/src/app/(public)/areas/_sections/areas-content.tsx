@@ -40,14 +40,6 @@ export function AreasContent({ isAuthenticated }: AreasContentProps) {
     setDeletingArea(area)
   }
 
-  function confirmDelete() {
-    if (deletingArea) {
-      remove.mutate(deletingArea.id, {
-        onSuccess: () => setDeletingArea(null),
-      })
-    }
-  }
-
   return (
     <>
       <PageSection padding="compact" className="space-y-6">

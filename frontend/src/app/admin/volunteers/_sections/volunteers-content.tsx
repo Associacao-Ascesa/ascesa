@@ -112,7 +112,6 @@ export function VolunteersContent() {
         <DataTable
           columns={columns}
           data={volunteers as VolunteerRow[]}
-          searchKey="name"
           enableRowSelection
           serverPagination={{
             totalRows,

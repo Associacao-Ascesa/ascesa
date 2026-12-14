@@ -8,12 +8,12 @@ type SafeImageProps = ComponentProps<typeof Image> & {
   fallback?: React.ReactNode
 }
 
-export function SafeImage({ fallback, ...props }: SafeImageProps) {
+export function SafeImage({ fallback, alt, ...props }: SafeImageProps) {
   const [error, setError] = useState(false)
 
   if (error) {
     return fallback ?? <ImagePlaceholder className="h-full w-full" />
   }
 
-  return <Image {...props} onError={() => setError(true)} />
+  return <Image {...props} alt={alt} onError={() => setError(true)} />
 }

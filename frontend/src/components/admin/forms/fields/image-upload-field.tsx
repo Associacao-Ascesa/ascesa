@@ -2,7 +2,6 @@
 
 import { useImageUpload } from '@/hooks/use-image-upload'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Loader2, Upload, ImageIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import Image from 'next/image'
@@ -12,10 +11,9 @@ interface ImageUploadFieldProps {
   url: string | null | undefined
   onChange: (mediaId: string, url: string) => void
   label?: string
-  placeholder?: string
 }
 
-export function ImageUploadField({ mediaId, url, onChange, label, placeholder }: ImageUploadFieldProps) {
+export function ImageUploadField({ mediaId, url, onChange, label }: ImageUploadFieldProps) {
   const {
     previewUrl,
     fileInputRef,

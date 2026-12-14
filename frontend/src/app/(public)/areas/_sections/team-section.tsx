@@ -19,7 +19,7 @@ export function TeamSection({ members, isAuthenticated, onEdit, onDelete }: Team
 
   return (
     <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-      {members.map((member, index) => (
+      {members.map((member) => (
         <div
           key={member.id}
           className="group relative flex flex-col items-center rounded-xl border bg-card p-6 text-center transition-shadow hover:shadow-md"

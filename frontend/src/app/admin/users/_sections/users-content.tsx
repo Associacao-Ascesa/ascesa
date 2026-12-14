@@ -117,7 +117,6 @@ export function UsersContent() {
         <DataTable
           columns={columns}
           data={users as UserRow[]}
-          searchKey="name"
           enableRowSelection
           serverPagination={{
             totalRows,

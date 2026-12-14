@@ -70,7 +70,7 @@ export function ProjectsCarousel({ projects, autoplay = true, className }: Proje
         className="w-full max-w-6xl mx-auto"
       >
         <CarouselContent className="-ml-2 md:-ml-4">
-          {projects.map((project, index) => (
+          {projects.map((project) => (
             <CarouselItem
               key={project.id}
               className="pl-2 md:pl-4 basis-full sm:basis-1/2 lg:basis-1/3"
