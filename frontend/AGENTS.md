@@ -130,6 +130,7 @@ Voluntários inline nos cards de projeto, com Select disparando mutação imedia
 ### Fluxo atual
 
 1. **Card de projeto** em `/admin/projects`: mostra título, data, local, badge "X inscritos" e botão "Ver voluntários"
+   - Deep link do dashboard: `/admin/projects?project=<id>` abre o sheet daquele projeto automaticamente (fechar volta para a URL limpa)
 2. **ProjectVolunteersSheet** (`src/app/admin/projects/_sections/project-volunteers-sheet.tsx`): Sheet lateral com DataTable
    - Colunas: Nome (com badge "alterado" se pendente), Email, Telefone, Mensagem, **Status** (Select)
    - Select de status **atualiza estado local** (`pendingChanges: Record<string, string>`), não salva no DB
@@ -539,7 +540,7 @@ Na dúvida, arredondar para cima: uma imagem um degrau maior pesa mais, mas nunc
 
 ### Páginas admin
 
-- `/admin` — Dashboard (gráficos Recharts, cards de resumo)
+- `/admin` — Dashboard operacional: KPIs (pendentes, eventos em 30 dias, novos voluntários, animais), fila de avaliação (RF_F2), próximos eventos com ocupação, gráficos de inscrições por mês/status, últimas inscrições e resumo compacto do conteúdo
 - `/admin/fiscal-notes` — Notas fiscais
 - `/admin/profile` — Perfil do usuário logado (editar nome, email, senha via `/api/me`)
 - `/admin/projects` — Projetos/eventos

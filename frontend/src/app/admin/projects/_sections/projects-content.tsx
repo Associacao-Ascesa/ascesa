@@ -1,7 +1,9 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
+import { toast } from 'sonner'
 import { formatUTC } from '@/lib/utils-date'
 import { Calendar, MapPin, Users, Eye } from 'lucide-react'
 import { ptBR } from 'date-fns/locale'
@@ -13,11 +15,35 @@ import { EmptyState } from '@/components/empty-state'
 import { projectsWithVolunteersQueryOptions } from '@/hooks/projects/queries'
 import { ProjectVolunteersSheet } from './project-volunteers-sheet'
 
-type ProjectData = Awaited<ReturnType<typeof import('@/lib/api/projects').ProjectsApi.findWithVolunteers>>[number]
+type ProjectsContentProps = {
+  initialProjectId?: string
+}
 
-export function ProjectsContent() {
+export function ProjectsContent({ initialProjectId }: ProjectsContentProps) {
+  const router = useRouter()
   const { data: projects = [], isLoading } = useQuery(projectsWithVolunteersQueryOptions())
-  const [selectedProject, setSelectedProject] = useState<ProjectData | null>(null)
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(
+    initialProjectId ?? null,
+  )
+  const notFoundHandled = useRef(false)
+
+  // Link antigo/projeto excluído: avisa uma vez e limpa a URL.
+  useEffect(() => {
+    if (!initialProjectId || isLoading || notFoundHandled.current) return
+    if (projects.some((project) => project.id === initialProjectId)) return
+
+    notFoundHandled.current = true
+    toast.error('Projeto não encontrado.')
+    router.replace('/admin/projects', { scroll: false })
+  }, [initialProjectId, isLoading, projects, router])
+
+  const selectedProject =
+    projects.find((project) => project.id === selectedProjectId) ?? null
+
+  const closeSheet = () => {
+    setSelectedProjectId(null)
+    router.replace('/admin/projects', { scroll: false })
+  }
 
   return (
     <div className="px-4 lg:px-6 space-y-6">
@@ -78,7 +104,7 @@ export function ProjectsContent() {
                   variant="outline"
                   size="sm"
                   className="w-full"
-                  onClick={() => setSelectedProject(project)}
+                  onClick={() => setSelectedProjectId(project.id)}
                   disabled={project.registrations.length === 0}
                 >
                   <Eye className="h-4 w-4 mr-2" />
@@ -94,7 +120,7 @@ export function ProjectsContent() {
         <ProjectVolunteersSheet
           open={!!selectedProject}
           onOpenChange={(open) => {
-            if (!open) setSelectedProject(null)
+            if (!open) closeSheet()
           }}
           projectId={selectedProject.id}
           projectTitle={selectedProject.title}

@@ -9,6 +9,10 @@ import 'dotenv/config'
 const adapter = new PrismaPg({ connectionString: process.env.DIRECT_URL! })
 const prisma = new PrismaClient({ adapter })
 
+/** Data de evento futura, N dias a partir do momento do seed. */
+const eventInDays = (days: number) =>
+  new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString()
+
 // --------------------
 // HELPERS
 // --------------------
@@ -372,7 +376,7 @@ const areasData = [
           'O CastraVerão é uma campanha sazonal que ocorre entre dezembro e março, período de maior incidência de crias indesejadas. Oferecemos castração com valores subsidiados para toda a comunidade.\n\nAlém das cirurgias, realizamos ações educativas nas praças e parques sobre a importância da castração e os riscos do abandono de filhotes.\n\nNa última edição, castramos mais de 400 animais em 4 meses.',
         coverUrl: 'https://images.unsplash.com/photo-1576201836106-db1758fd1c97?w=800',
         featured: false,
-        eventDate: '2026-01-10T08:00:00Z',
+        eventDate: eventInDays(9),
         location: 'Sede Ascesa — Rua das Flores, 123, São Paulo — SP',
         vacancies: 80,
         metrics: [
@@ -390,7 +394,7 @@ const areasData = [
           'Nossa Feira de Adoção no Parque Ibirapuera é um dos eventos mais aguardados do calendário da Ascesa. Acontece todo primeiro domingo do mês, das 9h às 15h, próximo ao portão principal.\n\nTodos os animais disponíveis para adoção são vacinados, castrados, microchipados e avaliamos cada candidato criteriosamente. Realizamos entrevista, visita domiciliar e assinatura do termo de adoção responsável.\n\nApós a adoção, acompanhamos o animal e a família por 6 meses, com suporte veterinário gratuito no período.',
         coverUrl: 'https://images.unsplash.com/photo-1548767797-d8c844163c4c?w=800',
         featured: true,
-        eventDate: '2025-07-06T09:00:00Z',
+        eventDate: eventInDays(37),
         location: 'Parque Ibirapuera — Portão Principal, São Paulo — SP',
         vacancies: 30,
         metrics: [
@@ -437,7 +441,7 @@ const areasData = [
           'O Mutirão de Consultas Populares oferece atendimento clínico geral com valor social de R$ 40 para famílias cadastradas. Inclui consulta, prescrição e encaminhamento para exames.\n\nAtendemos cães e gatos durante o evento, com prioridade para casos urgentes.\n\nContamos com dois veterinários e um laboratório parceiro para exames com desconto.',
         coverUrl: 'https://images.unsplash.com/photo-1576201836106-db1758fd1c97?w=800',
         featured: true,
-        eventDate: '2025-07-05T08:00:00Z',
+        eventDate: eventInDays(58),
         location: 'Sede Ascesa — Rua das Flores, 123, São Paulo — SP',
         vacancies: 100,
         metrics: [
@@ -497,7 +501,7 @@ const areasData = [
           'O Dezembro Verde é nossa campanha mais importante do ano. Durante todo o mês de dezembro, intensificamos as ações de conscientização sobre abandono de animais — crime que cresce até 30% nesta época.\n\nRealizamos panfletagem em pontos turísticos, postagens nas redes sociais, entrevistas em rádio e TV, e distribuição de materiais em pet shops e clínicas.\n\nA campanha também oferece descontos especiais em castração e microchipagem para prevenir crias indesejadas.',
         coverUrl: 'https://images.unsplash.com/photo-1548767797-d8c844163c4c?w=800',
         featured: false,
-        eventDate: '2025-12-01T09:00:00Z',
+        eventDate: eventInDays(21),
         location: 'Praça da Sé, s/n — São Paulo — SP',
         vacancies: 100,
         metrics: [
@@ -950,13 +954,15 @@ async function main() {
     // Registrations (inscrever voluntários em eventos)
   console.log('📝  Criando inscrições...')
   if (projectsCreated.length > 0 && volunteers.length > 0) {
-    const registrationsData = volunteers.slice(0, 6).map((volunteer, i) => {
+    const registrationsData = volunteers.map((volunteer, i) => {
       const project = projectsCreated[i % projectsCreated.length]
       return {
         volunteerId: volunteer.id,
         projectId: project.id,
         status: (i < 3 ? 'APPROVED' : 'PENDING') as 'APPROVED' | 'PENDING',
         message: i < 3 ? null : 'Gostaria muito de participar deste evento!',
+        // Espalha nos últimos ~5 meses para o gráfico mensal ter forma.
+        createdAt: new Date(Date.now() - (i * 16 + 4) * 24 * 60 * 60 * 1000),
       }
     })
     await prisma.registration.createMany({ data: registrationsData })

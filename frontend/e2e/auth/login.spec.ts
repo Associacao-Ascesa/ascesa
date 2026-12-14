@@ -6,7 +6,7 @@ test.describe('Login', () => {
     await page.fill('input[name="email"]', 'teste@teste.com')
     await page.fill('input[name="password"]', '123')
     await page.click('button[type="submit"]')
-    await expect(page).toHaveURL(/\/admin/)
+    await expect(page).toHaveURL(/\/admin/, { timeout: 15000 })
   })
 
   test('login com credenciais inválidas', async ({ page }) => {

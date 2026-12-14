@@ -102,6 +102,21 @@ async function main() {
     },
   })
 
+  const futureProject = await prisma.project.create({
+    data: {
+      title: 'Feira de Adoção — Praça Central',
+      slug: 'feira-adocao-praca-central',
+      description: 'Feira de adoção com animais resgatados.',
+      content: 'Evento de adoção aberto ao público.',
+      coverMediaId: projectCoverMediaId,
+      featured: false,
+      areaId: area.id,
+      eventDate: new Date(Date.now() + 20 * 24 * 60 * 60 * 1000),
+      location: 'Praça Central, Guarujá — SP',
+      vacancies: 20,
+    },
+  })
+
   await prisma.testimonial.create({
     data: {
       name: 'Carla Mendes',
@@ -177,6 +192,43 @@ async function main() {
       status: 'PENDING',
       message: 'Gostaria de participar!',
     },
+  })
+
+  const [bruno, carla, diego] = await Promise.all([
+    prisma.volunteer.create({
+      data: { name: 'Bruno Souza', email: 'bruno.souza@email.com', phone: '(11) 97777-6666' },
+    }),
+    prisma.volunteer.create({
+      data: { name: 'Carla Dias', email: 'carla.dias@email.com', phone: '(11) 96666-5555' },
+    }),
+    prisma.volunteer.create({
+      data: { name: 'Diego Alves', email: 'diego.alves@email.com', phone: '(11) 95555-4444' },
+    }),
+  ])
+
+  // createdAt no passado mantém Ana Lima entre as 5 inscrições mais recentes.
+  await prisma.registration.createMany({
+    data: [
+      {
+        volunteerId: bruno.id,
+        projectId: futureProject.id,
+        status: 'APPROVED',
+        createdAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
+      },
+      {
+        volunteerId: carla.id,
+        projectId: futureProject.id,
+        status: 'APPROVED',
+        createdAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
+      },
+      {
+        volunteerId: diego.id,
+        projectId: futureProject.id,
+        status: 'PENDING',
+        message: 'Posso ajudar no período da tarde.',
+        createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
+      },
+    ],
   })
 
   const galleryMedia1 = await ensureMedia('https://images.unsplash.com/photo-1548767797-d8c844163c4c?w=1200', 'gallery-home')
