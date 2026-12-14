@@ -50,13 +50,17 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="pt-BR" suppressHydrationWarning>
+    <html
+      lang="pt-BR"
+      suppressHydrationWarning
+      className={`${quicksand.variable} ${geistMono.variable}`}
+    >
       <head>
         {process.env.NODE_ENV === 'development' && (
           <Script src="//unpkg.com/react-scan/dist/auto.global.js" strategy="beforeInteractive" />
         )}
       </head>
-      <body className={`${quicksand.variable} ${geistMono.variable} antialiased`}>
+      <body className="antialiased">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
         <QueryProvider>{children}</QueryProvider>
           <Toaster />
