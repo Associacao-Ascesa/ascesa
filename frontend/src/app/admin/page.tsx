@@ -1,6 +1,7 @@
 import { addDays, differenceInCalendarDays } from 'date-fns'
 
 import { prisma } from '@/lib/prisma'
+import { requireSession } from '@/lib/require-session'
 import { ReportService } from '@/services/report.service'
 import { shiftIsoMonth, spIsoMonth, startOfSpDay } from '@/lib/utils-date'
 import { ContentOverview } from './_sections/content-overview'
@@ -11,6 +12,8 @@ import { RecentRegistrations } from './_sections/recent-registrations'
 import { UpcomingEvents } from './_sections/upcoming-events'
 
 export default async function AdminPage() {
+  await requireSession()
+
   const now = new Date()
   const todayStart = startOfSpDay(now)
   const toMonth = spIsoMonth(now)
