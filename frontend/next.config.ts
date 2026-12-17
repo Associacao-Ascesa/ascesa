@@ -1,5 +1,25 @@
 import type { NextConfig } from 'next'
 
+const r2PublicUrl = process.env.NEXT_PUBLIC_R2_PUBLIC_URL
+let r2Hostname: string | null = null
+
+if (r2PublicUrl) {
+  let parsed: URL
+  try {
+    parsed = new URL(r2PublicUrl)
+  } catch {
+    throw new Error(
+      `NEXT_PUBLIC_R2_PUBLIC_URL inválida: "${r2PublicUrl}" não é uma URL válida (esperado https://...)`,
+    )
+  }
+  if (parsed.protocol !== 'https:' || !parsed.hostname) {
+    throw new Error(
+      `NEXT_PUBLIC_R2_PUBLIC_URL inválida: "${r2PublicUrl}" deve ser uma URL https:// com hostname`,
+    )
+  }
+  r2Hostname = parsed.hostname
+}
+
 // Rotas em português para SEO/UX, pastas em inglês para organização do código.
 // Ex: /projetos → src/app/(public)/projects/, /animais → src/app/(public)/animals/
 const nextConfig: NextConfig = {
@@ -55,12 +75,16 @@ const nextConfig: NextConfig = {
       },
         {
           protocol: 'https',
-          hostname: 'pub-e0906c54ab2e40c3b57dcede9bde7de0.r2.dev',
-        },
-        {
-          protocol: 'https',
           hostname: 'cdn.ascesa.org',
         },
+        ...(r2Hostname
+          ? [
+              {
+                protocol: 'https' as const,
+                hostname: r2Hostname,
+              },
+            ]
+          : []),
     ],
   },
 }
