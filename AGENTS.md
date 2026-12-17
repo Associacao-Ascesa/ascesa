@@ -19,6 +19,13 @@ All application code lives in `frontend/` (Next.js 16 App Router, TypeScript str
 - `src/lib/api/*.ts` — fetch clients, no logic.
 - `src/hooks/**/queries.ts` — TanStack Query keys, `queryOptions`, invalidation, toasts.
 
+## Git remotes and branches
+
+- `origin` → `Associacao-Ascesa/ascesa` (ONG repository — **source of truth**)
+- `pessoal` → `feelipechs/ascesa` (personal backup; do not use for new work)
+
+Work on `dev` (tracks `origin/dev`). `main` is stable/production and only receives promotions from `dev` (tracks `origin/main`). Do not push directly to `main` without need, and do not push to `pessoal` unless explicitly asked to back it up.
+
 ## Commits
 
 Commits MUST be in English, following Conventional Commits (e.g. `feat(registrations): ...`, `docs(agents): ...`, `refactor(users): ...`).
