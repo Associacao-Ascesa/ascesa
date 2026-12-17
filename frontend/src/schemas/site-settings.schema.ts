@@ -15,8 +15,8 @@ export const updateSiteSettingsSchema = z.object({
   socialWhatsapp: z.string().max(20, 'Telefone inválido').optional(),
   socialLinkedin: z.string().max(255, 'Máximo 255 caracteres').optional(),
   googleMapsEmbedUrl: z.preprocess(
-    (v) => (v === '' ? undefined : v),
-    z.string().url('URL inválida').optional(),
+    (v) => (v === '' ? null : v),
+    z.string().url('URL inválida').nullable().optional(),
   ),
 })
 

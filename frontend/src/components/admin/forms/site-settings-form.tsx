@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { updateSiteSettingsSchema } from '@/schemas/site-settings.schema'
+import { updateSiteSettingsSchema, type UpdateSiteSettingsInput } from '@/schemas/site-settings.schema'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -34,6 +34,7 @@ export function SiteSettingsForm() {
       socialYoutube: '',
       socialWhatsapp: '',
       socialLinkedin: '',
+      googleMapsEmbedUrl: '',
     },
   })
 
@@ -53,6 +54,7 @@ export function SiteSettingsForm() {
       socialYoutube: settings.socialYoutube ?? '',
       socialWhatsapp: settings.socialWhatsapp ?? '',
       socialLinkedin: settings.socialLinkedin ?? '',
+      googleMapsEmbedUrl: settings.googleMapsEmbedUrl ?? '',
     })
   }, [settings, form])
 
@@ -72,10 +74,11 @@ export function SiteSettingsForm() {
       socialYoutube: settings.socialYoutube ?? '',
       socialWhatsapp: settings.socialWhatsapp ?? '',
       socialLinkedin: settings.socialLinkedin ?? '',
+      googleMapsEmbedUrl: settings.googleMapsEmbedUrl ?? '',
     })
   }
 
-  function handleSubmit(data: Record<string, string>) {
+  function handleSubmit(data: UpdateSiteSettingsInput) {
     update(data, { onSuccess: () => setIsEditing(false) })
   }
 
