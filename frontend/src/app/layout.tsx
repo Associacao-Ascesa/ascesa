@@ -31,7 +31,12 @@ const getSiteMetadata = unstable_cache(
 )
 
 export async function generateMetadata(): Promise<Metadata> {
-  const settings = await getSiteMetadata()
+  let settings: Awaited<ReturnType<typeof getSiteMetadata>> | null = null
+  try {
+    settings = await getSiteMetadata()
+  } catch (error) {
+    console.error('Falha ao carregar configurações do site para metadata:', error)
+  }
 
   return {
     title: {

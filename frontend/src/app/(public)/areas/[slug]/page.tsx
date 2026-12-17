@@ -7,7 +7,7 @@ import { routes } from '@/lib/routes'
 import { ArrowLeft, Heart } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { RelatedProjects, TeamSectionWrapper } from '../_sections'
-import { getAreaBySlug, getAreas } from '@/services/area.service'
+import { getAreaBySlug } from '@/services/area.service'
 import { auth } from '@/auth'
 import { headers } from 'next/headers'
 import type { Metadata } from 'next'
@@ -17,10 +17,7 @@ import { SectionHeading } from '@/components/section-heading'
 
 type Props = { params: Promise<{ slug: string }> }
 
-export async function generateStaticParams() {
-  const areas = await getAreas()
-  return areas.map((area) => ({ slug: area.slug }))
-}
+export const dynamic = 'force-dynamic'
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
